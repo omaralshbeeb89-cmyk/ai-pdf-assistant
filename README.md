@@ -1,5 +1,7 @@
 # AI PDF Assistant
 
+[![Tests](https://github.com/omaralshbeeb89-cmyk/ai-pdf-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/omaralshbeeb89-cmyk/ai-pdf-assistant/actions/workflows/tests.yml)
+
 Ask questions about one or more PDFs and get answers with page citations.
 
 It uses **hybrid search**: FAISS (meaning) and BM25 (keywords) are merged
@@ -7,12 +9,47 @@ with Reciprocal Rank Fusion, then `gpt-4.1-mini` writes the answer from
 the retrieved passages only. Follow-up questions ("why is it useful?")
 are rewritten into standalone search queries using the conversation.
 
+## Highlights
+
+- **Measured retrieval:** the right page is in the top 5 results for 97.5% of
+  40 generated test questions ([details](#evaluation))
+- **Multi-PDF search** with citations that name the file and page
+- **Web app and terminal**, sharing the same saved conversations
+- **Cost tracking** for every answer, and cached embeddings
+- **Password protection** for online deployment
+- **Automated tests** that make no API calls
+
+**Built with:** Python, OpenAI API, FAISS, BM25, Streamlit, pytest
+
+## How it works
+
+```mermaid
+flowchart LR
+    PDF[PDF files] --> Chunks[Chunks with page numbers]
+    Chunks --> FAISS[FAISS index]
+    Chunks --> BM25[BM25 index]
+    Q[Question] --> Rewrite[Rewrite follow-ups]
+    Rewrite --> FAISS
+    Rewrite --> BM25
+    FAISS --> RRF[Reciprocal Rank Fusion]
+    BM25 --> RRF
+    RRF --> Rerank[Optional rerank]
+    Rerank --> Answer[Answer with citations]
+```
+
 ## Setup
 
+You need Python 3.12 or newer and an OpenAI API key.
+
 ```powershell
+git clone https://github.com/omaralshbeeb89-cmyk/ai-pdf-assistant.git
+cd ai-pdf-assistant
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
+
+The commands here are for Windows. On macOS or Linux, use
+`.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.
 
 Create a `.env` file in the project folder:
 
@@ -50,6 +87,9 @@ total for the conversation and for all saved conversations. Prices are
 set in `PRICES_PER_MILLION` in `pdf_assistant/config.py`.
 
 **Terminal**
+
+No PDFs are included in this repository. Without a file name, the terminal
+app looks for `pdf/ISLP_website.pdf`; add that file or pass your own PDF.
 
 ```powershell
 .\.venv\Scripts\python.exe app.py                                   # default PDF
